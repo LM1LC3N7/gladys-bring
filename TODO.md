@@ -46,3 +46,12 @@
 - The "going shopping" / "shopping done" notifications
   (`v2/bringnotifications/lists/{listUuid}`) as a scene action.
 - A `lists` filter to watch only some lists.
+
+## Decisions
+
+- **SDK `^0.16.1`** (2026-11-24, migration wave 9): it adds the ai, tts and
+  music types, and its fake Gladys refuses a feature without a name, boolean
+  `read_only`/`has_feedback` or finite `min`/`max`; no effect here (no device:
+  the shopping lists live in the widget and the scenes, so no feature and no
+  `poll_frequency`). `npm test` runs with `--test-timeout=60000`. `keywords`,
+  `countries` and `gladys_version >= 5.3.0` wait until Gladys 5.3 is widespread.

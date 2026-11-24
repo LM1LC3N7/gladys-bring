@@ -8,7 +8,7 @@ human contributors.
 A Gladys Assistant **external integration** of type `provider` (no device):
 a Node.js service (Node 22+, ESM, no build step) in its own sandboxed Docker
 container, talking to Gladys through `@gladysassistant/integration-sdk`
-(v0.15). It signs in to a **Bring!** account (email + password, the
+(v0.16). It signs in to a **Bring!** account (email + password, the
 unofficial API of the Bring! web app) and puts the shopping lists on the
 dashboard (a widget with add / check off forms) and in the scenes (actions
 add, check off, remove, read; triggers item added, item checked off, list
@@ -18,7 +18,7 @@ emptied). Unofficial: not affiliated with Bring! Labs.
 
 ```bash
 npm install
-npm test                                  # node --test, the built-in runner
+npm test                                  # node --test --test-timeout=60000
 node --test test/app.test.js              # one file
 npm run lint                              # ESLint
 npm run format:check                      # Prettier, as the CI runs it
