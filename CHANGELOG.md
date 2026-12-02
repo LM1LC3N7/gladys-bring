@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Security
 
 - `ws` 8.23.1 in the lock (GHSA-37g9-w4hg-h9qr, memory exhaustion from unbounded pong replies; dependency of the integration SDK).
@@ -52,5 +54,6 @@ the notes of the version's GitHub Release.
   as the catalog article "Milch" and shown as "Lait".
 - "Test the account" button.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-bring/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-bring/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/LM1LC3N7/gladys-bring/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/LM1LC3N7/gladys-bring/releases/tag/v0.1.1
