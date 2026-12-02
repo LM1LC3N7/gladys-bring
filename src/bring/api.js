@@ -13,7 +13,7 @@
 // changes (no retry loop that could lock the account).
 // -----------------------------------------------------------------------------
 
-import { TOKEN_MARGIN } from '../constants.js';
+import { AUTH_RETRY_MAX, AUTH_RETRY_MIN, TOKEN_MARGIN } from '../constants.js';
 import { HttpError, request } from '../http.js';
 import { authOf } from './model.js';
 
@@ -106,6 +106,11 @@ export class BringClient {
     this.expiresAt = 0;
     this.authenticating = undefined;
     this.refused = undefined;
+    // Negative cache of a sign-in or renewal Bring! answered 401/403: no new
+    // attempt before `coolUntil`, the delay doubling from 1 to 30 minutes.
+    this.coolUntil = 0;
+    this.coolDelay = 0;
+    this.coolError = undefined;
   }
 
   /** The user uuid, once signed in. */
@@ -215,20 +220,36 @@ export class BringClient {
     if (!force && this.authorization && this.now() < this.expiresAt - TOKEN_MARGIN) {
       return;
     }
+    if (this.coolError && this.now() < this.coolUntil) {
+      throw this.coolError;
+    }
     if (!this.authenticating) {
       this.authenticating = (async () => {
         this.authorization = undefined;
-        if (this.session?.refreshToken) {
-          try {
-            await this.renew();
-            return;
-          } catch (err) {
-            if (err.code !== 'session') {
-              throw err;
+        try {
+          if (this.session?.refreshToken) {
+            try {
+              await this.renew();
+              this.coolError = undefined;
+              this.coolDelay = 0;
+              return;
+            } catch (err) {
+              if (err.code !== 'session') {
+                throw err;
+              }
             }
           }
+          await this.login();
+          this.coolError = undefined;
+          this.coolDelay = 0;
+        } catch (err) {
+          if (err.code === 'forbidden' || err.code === 'unauthorized') {
+            this.coolDelay = Math.min(Math.max(this.coolDelay * 2, AUTH_RETRY_MIN), AUTH_RETRY_MAX);
+            this.coolUntil = this.now() + this.coolDelay;
+            this.coolError = err;
+          }
+          throw err;
         }
-        await this.login();
       })().finally(() => {
         this.authenticating = undefined;
       });

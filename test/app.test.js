@@ -465,6 +465,7 @@ test('an invalid API key is refused before any call', async () => {
   );
   const read = await gladys.fake.sceneAction(SCENE_ACTIONS.READ, {});
   assert.equal(read.success, false);
+  assert.match(JSON.stringify(read), /Bring! API key of the advanced settings is not valid/);
   const test = await gladys.fake.action(ACTIONS.TEST);
   assert.match(JSON.stringify(test), /not valid/);
   assert.equal(bring.calls.length, 0, 'neither a scene nor the test button calls Bring!');

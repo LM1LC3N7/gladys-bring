@@ -18,6 +18,9 @@ export const CATALOG_RETRY = 60 * 60_000;
 export const READING_MAX_AGE = 30_000;
 /** The access token is renewed this long before it expires. */
 export const TOKEN_MARGIN = 5 * 60_000;
+/** After a 401/403 on the sign-in or the renewal: first wait, doubled up to the cap. */
+export const AUTH_RETRY_MIN = 60_000;
+export const AUTH_RETRY_MAX = 30 * 60_000;
 
 /** Longest string a scene event carries (the core caps them at 1000). */
 export const MAX_EVENT_TEXT = 1000;
