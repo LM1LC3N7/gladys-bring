@@ -21,6 +21,28 @@ const number = (value, fallback, min, max) => {
 
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
 
+/** A Bring! API key: letters and digits only (the built-in one has 40). */
+export const API_KEY_PATTERN = /^[A-Za-z0-9]{16,128}$/;
+
+/**
+ * The optional API key of the advanced settings, spaces removed: '' when
+ * empty (the built-in key is used), null when it is not a plausible key (the
+ * integration then calls nothing). Never logged: it goes to Bring! only.
+ */
+export function parseApiKey(value) {
+  if (value === undefined || value === null) {
+    return '';
+  }
+  if (typeof value !== 'string' || value.length > 1024) {
+    return null;
+  }
+  const key = value.replace(/\s+/g, '');
+  if (key === '') {
+    return '';
+  }
+  return API_KEY_PATTERN.test(key) ? key : null;
+}
+
 /**
  * The stored session: { email, uuid, publicUuid, refreshToken, listUuid }, or
  * undefined when absent or unreadable (a fresh sign-in then recreates it).
@@ -44,6 +66,8 @@ export function normalizeConfig(raw = {}) {
     email: text(raw.email),
     /** Sent to Bring! only, never logged. */
     password: typeof raw.password === 'string' ? raw.password : '',
+    /** '' = the built-in key, null = invalid (see parseApiKey). */
+    apiKey: parseApiKey(raw.api_key),
     pollMinutes: number(raw.poll_minutes, DEFAULTS.poll_minutes, 1, 60),
     watchLists: raw.watch_lists !== false && raw.watch_lists !== 'false',
     session: parseSession(raw[SESSION_KEY]),

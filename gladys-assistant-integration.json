@@ -18,8 +18,8 @@
       "type": "section",
       "label": { "en": "Bring! shopping lists", "fr": "Listes de courses Bring!" },
       "description": {
-        "en": "Unofficial connector, not affiliated with Bring! Labs. It signs in to your Bring! account like the Bring! web app does, with your email and password: the password is sent only to Bring! (api.getbring.com), stored encrypted by Gladys and never logged. You get a dashboard widget per list (items to buy, add, check off), scene actions (add, check off or remove an item, read a list) and scene triggers (item added, item checked off, list emptied). Bring! has no public API: this connector uses the one of its web app, which Bring! may change at any time.",
-        "fr": "Connecteur non officiel, sans lien avec Bring! Labs. Il se connecte à votre compte Bring! comme l'application web Bring!, avec votre e-mail et votre mot de passe : le mot de passe n'est envoyé qu'à Bring! (api.getbring.com), stocké chiffré par Gladys et jamais journalisé. Vous obtenez un widget par liste (articles à acheter, ajout, cocher), des actions de scène (ajouter, cocher ou retirer un article, lire une liste) et des déclencheurs de scène (article ajouté, article coché, liste vidée). Bring! n'a pas d'API publique : ce connecteur utilise celle de son application web, que Bring! peut changer à tout moment."
+        "en": "Unofficial connector, not affiliated with Bring! Labs. It signs in to your Bring! account like the Bring! web app does, with your email and password: the password is sent only to Bring! (api.getbring.com), stored encrypted by Gladys and never logged. You get a dashboard widget per list (items to buy, add, check off), scene actions (add, check off or remove an item, read a list) and scene triggers (item added, item checked off, list emptied). Bring! has no public API: this connector uses the one of its web app, which Bring! may change at any time, along with the public key of its app that every call sends (a new key can be entered in the advanced settings).",
+        "fr": "Connecteur non officiel, sans lien avec Bring! Labs. Il se connecte à votre compte Bring! comme l'application web Bring!, avec votre e-mail et votre mot de passe : le mot de passe n'est envoyé qu'à Bring! (api.getbring.com), stocké chiffré par Gladys et jamais journalisé. Vous obtenez un widget par liste (articles à acheter, ajout, cocher), des actions de scène (ajouter, cocher ou retirer un article, lire une liste) et des déclencheurs de scène (article ajouté, article coché, liste vidée). Bring! n'a pas d'API publique : ce connecteur utilise celle de son application web, que Bring! peut changer à tout moment, comme la clé publique de son application envoyée à chaque appel (une nouvelle clé peut être saisie dans les réglages avancés)."
       },
       "links": [
         {
@@ -85,6 +85,25 @@
       "default": 2,
       "min": 1,
       "max": 60
+    },
+    {
+      "key": "advanced",
+      "type": "section",
+      "label": { "en": "Advanced", "fr": "Avancé" },
+      "description": {
+        "en": "Leave empty unless the status says that the key of the Bring! app may have changed.",
+        "fr": "À laisser vide sauf si le statut dit que la clé de l'application Bring! a peut-être changé."
+      }
+    },
+    {
+      "key": "api_key",
+      "type": "secret",
+      "label": { "en": "Bring! API key", "fr": "Clé d'API Bring!" },
+      "description": {
+        "en": "Optional. Empty: the key built into the integration (the public key of the Bring! web app). Filled: replaces it, for when Bring! changes its key before an update of the integration. Letters and digits only; see the guide to find it. Sent only to Bring!, never logged.",
+        "fr": "Facultatif. Vide : la clé intégrée à l'intégration (la clé publique de l'application web Bring!). Remplie : elle la remplace, pour le cas où Bring! change sa clé avant une mise à jour de l'intégration. Lettres et chiffres uniquement ; voir le guide pour la trouver. Envoyée uniquement à Bring!, jamais journalisée."
+      },
+      "required": false
     }
   ],
   "actions": [

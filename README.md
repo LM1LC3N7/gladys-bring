@@ -22,6 +22,17 @@ Gladys ⇄ SDK ⇄ src/app.js (BringApp)
 - **Account**: email and password (a `secret` field), sent to Bring! only.
   The session (user uuid + refresh token) is kept off-schema in the Gladys
   configuration, so a restart renews the token instead of signing in again.
+- **App identity** (agreed by Louis for this module, 2026-12-02: Bring! has
+  no developer programme): every call sends the headers of the Bring! app,
+  its public API key (`API_KEY` in `src/bring/api.js`, the same for every
+  user), `X-BRING-CLIENT: android` and `X-BRING-APPLICATION: bring`, like the
+  `bring-api` library. The `User-Agent` is our own. The optional advanced
+  field `api_key` replaces the built-in key (spaces removed, 16 to 128
+  letters and digits, an invalid value calls nothing); saving it restarts the
+  integration and lifts a refused sign-in. The key is never logged nor put in
+  a status or an error. To replace the built-in key for everyone, change
+  `API_KEY` and release; users find a new key themselves in the guide
+  ("The Bring! app key").
 - **Reading**: every list every 2 minutes while watched (`watch_lists`), and
   right after a change made through Gladys; the list names and languages
   hourly, the article translations daily. No background call when the lists

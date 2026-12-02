@@ -434,3 +434,118 @@ test('neither the password nor the tokens reach the logs, the status or the scen
     assert.ok(!seen.includes(secret), `${secret} leaked`);
   }
 });
+
+const OWN_KEY = 'MyOwnBringKey0123456789abcdefXYZ';
+const BUILT_IN_KEY = 'cof4Nc6D8saplXjE3h3HXqHH8m7VU2i1Gs0g85Sp';
+const keysSent = () =>
+  new Set(
+    bring.calls
+      .filter((c) => c.host === 'api.getbring.com')
+      .map((c) => c.headers['X-BRING-API-KEY']),
+  );
+
+test('the API key of the advanced settings replaces the built-in one; empty keeps it', async () => {
+  const { app } = await setup();
+  await app.start({ ...CONFIG, api_key: ` ${OWN_KEY} ` });
+  assert.deepEqual([...keysSent()], [OWN_KEY], 'every call, sign-in included');
+  bring.calls.length = 0;
+  await app.start({ ...CONFIG, api_key: '' });
+  assert.deepEqual([...keysSent()], [BUILT_IN_KEY]);
+});
+
+test('an invalid API key is refused before any call', async () => {
+  const { app, gladys, timers } = await setup();
+  await app.start({ ...CONFIG, api_key: 'not a key!' });
+  assert.equal(bring.calls.length, 0);
+  assert.equal(timers.intervals().length, 0);
+  assert.equal(gladys.fake.connectionStatus.connected, false);
+  assert.match(
+    gladys.fake.connectionStatus.message.fr,
+    /clé d’API Bring! des réglages avancés n’est pas valide/,
+  );
+  const read = await gladys.fake.sceneAction(SCENE_ACTIONS.READ, {});
+  assert.equal(read.success, false);
+  const test = await gladys.fake.action(ACTIONS.TEST);
+  assert.match(JSON.stringify(test), /not valid/);
+  assert.equal(bring.calls.length, 0, 'neither a scene nor the test button calls Bring!');
+});
+
+test('a refusal caused by the key: the status points to the guide, a new key lifts it without a restart', async () => {
+  const state = bringState();
+  state.login = () => json(fixture('login-401.json'), 401);
+  const { app, gladys } = await setup({ state, config: CONFIG });
+  await app.start(CONFIG);
+  assert.match(
+    gladys.fake.connectionStatus.message.fr,
+    /la clé de l’application Bring! a peut-être changé : voir la doc/i,
+  );
+  assert.match(
+    gladys.fake.connectionStatus.message.en,
+    /key of the Bring! app may have changed: see the guide/,
+  );
+  // Bring! accepts only the new key.
+  state.login = (s) => json(s.auth);
+  state.fail = (call) =>
+    call.host === 'api.getbring.com' && call.headers['X-BRING-API-KEY'] !== OWN_KEY
+      ? json({ message: 'bad key' }, 401)
+      : undefined;
+  await gladys.fake.configUpdated({ ...CONFIG, api_key: OWN_KEY });
+  assert.equal(gladys.fake.connectionStatus.connected, true);
+  assert.deepEqual([...keysSent()].at(-1), OWN_KEY);
+});
+
+test('a 401 or 403 on a list after sign-in hints at a changed key', async () => {
+  for (const status of [401, 403]) {
+    const state = bringState();
+    const { app, gladys } = await setup({ state });
+    state.fail = (call) =>
+      call.method === 'GET' && call.path.includes('/bringusers/') && call.path.endsWith('/lists')
+        ? json({ message: 'no' }, status)
+        : undefined;
+    await app.start(CONFIG);
+    assert.equal(gladys.fake.connectionStatus.connected, false, String(status));
+    assert.match(
+      gladys.fake.connectionStatus.message.fr,
+      /la clé de l’application Bring! a peut-être changé : voir la doc/i,
+    );
+    bring.restore();
+  }
+  // Not for a plain outage.
+  const state = bringState();
+  const { app, gladys } = await setup({ state });
+  state.fail = (call) => (call.path.endsWith('/lists') ? text('down', 503) : undefined);
+  await app.start(CONFIG);
+  assert.doesNotMatch(gladys.fake.connectionStatus.message.en, /may have changed/);
+});
+
+test('the API key, built-in or entered, never reaches the logs, the statuses or the errors', async () => {
+  for (const config of [CONFIG, { ...CONFIG, api_key: OWN_KEY }]) {
+    const state = bringState();
+    const { app, gladys, logs } = await setup({ state, config });
+    const key = config.api_key ?? BUILT_IN_KEY;
+    // Bring! echoes the key in its answers (a 500 then a 403, in turn).
+    let answers = 0;
+    state.fail = (call) =>
+      call.path.endsWith('/lists')
+        ? json({ message: `unknown key ${key}` }, answers++ % 2 ? 403 : 500)
+        : undefined;
+    await app.start(config);
+    const action = await gladys.fake.action(ACTIONS.TEST);
+    const read = await gladys.fake.sceneAction(SCENE_ACTIONS.READ, {});
+    state.login = () => json({ message: `key ${key} refused` }, 401);
+    await app.start({ ...config, password: 'other' });
+    await app.start({ ...config, api_key: 'bad key!!' });
+    const seen = JSON.stringify([
+      logs,
+      gladys.fake.connectionStatuses,
+      gladys.fake.sceneEvents,
+      action,
+      read,
+      gladys.fake.config[SESSION_KEY] ?? '',
+    ]);
+    assert.ok(logs.length > 0);
+    assert.ok(!seen.includes(key), `${key} leaked`);
+    assert.ok(!seen.includes('bad key!!'), 'the invalid value leaked');
+    bring.restore();
+  }
+});

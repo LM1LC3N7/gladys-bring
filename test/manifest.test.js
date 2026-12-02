@@ -64,6 +64,15 @@ test('the configuration matches the code', () => {
   assert.equal(fields.password.type, 'secret');
   assert.equal(fields.poll_minutes.min, 1, 'never faster than once a minute');
   assert.equal(fields[SESSION_KEY], undefined, 'the session stays off-schema');
+  assert.equal(fields.api_key.type, 'secret');
+  assert.equal(fields.api_key.required, false);
+  assert.equal(fields.api_key.default, undefined, 'empty by default: the built-in key');
+  const keys = manifest.config_schema.map((f) => f.key);
+  assert.equal(keys.indexOf('advanced') + 1, keys.indexOf('api_key'), 'in the advanced section');
+  const intro = manifest.config_schema.find((f) => f.key === 'intro');
+  for (const lang of ['en', 'fr']) {
+    assert.ok(intro.description[lang].length < 1000, `intro.${lang} too long`);
+  }
 });
 
 test('the keys of the manifest are the keys of the code', () => {

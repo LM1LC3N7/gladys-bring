@@ -76,14 +76,50 @@ Option désactivée, rien ne tourne en arrière-plan : le widget et les actions
 lisent une liste quand ils en ont besoin, et les déclencheurs ne se
 déclenchent jamais.
 
+## La clé de l'application Bring!
+
+Bring! n'a pas de programme pour les développeurs. Comme la bibliothèque
+`bring-api` utilisée par Home Assistant, l'intégration envoie à chaque appel
+les en-têtes de l'application Bring! : sa clé publique
+(`X-BRING-API-KEY`, la même pour tous les utilisateurs, intégrée au code),
+`X-BRING-CLIENT: android` et `X-BRING-APPLICATION: bring`. C'est le seul
+moyen de joindre Bring!, et le mainteneur l'a accepté pour ce module
+(décision du 2026-12-02). Le `User-Agent`, lui, reste celui de l'intégration.
+
+Si Bring! change sa clé, le statut le dit (« la clé de l'application Bring!
+a peut-être changé : voir la doc »). Pour ne pas attendre une nouvelle
+version :
+
+1. Ouvrez [web.getbring.com](https://web.getbring.com/) dans un navigateur
+   et connectez-vous.
+2. Ouvrez les outils de développement (F12), onglet **Réseau**, et
+   rechargez la page.
+3. Cliquez sur une requête vers `api.getbring.com` et copiez la valeur de
+   l'en-tête `X-BRING-API-KEY` (lettres et chiffres).
+4. Dans Gladys, collez-la dans **Avancé → Clé d'API Bring!** et
+   enregistrez : l'intégration la prend aussitôt, sans redémarrage, et
+   réessaie de se connecter.
+
+Videz ce champ pour revenir à la clé intégrée (par exemple après une mise à
+jour de l'intégration qui l'a remplacée). Une valeur qui n'est pas une clé
+(autre chose que des lettres et des chiffres, moins de 16 ou plus de 128
+caractères ; les espaces sont retirés) est refusée sans aucun appel à
+Bring!. La clé n'est envoyée qu'à Bring! et n'apparaît dans aucun journal ni
+statut.
+
 ## Dépannage
 
 - **« Bring! a refusé l'e-mail ou le mot de passe »** : corrigez-les dans la
   configuration et enregistrez ; l'intégration ne réessaie pas d'elle-même,
-  un mauvais mot de passe ne peut donc pas bloquer votre compte.
+  un mauvais mot de passe ne peut donc pas bloquer votre compte. Si
+  l'e-mail et le mot de passe sont justes, la clé de l'application Bring! a
+  peut-être changé : voir « La clé de l'application Bring! ».
+- **« La clé d'API Bring! des réglages avancés n'est pas valide »** :
+  corrigez-la ou videz le champ.
 - **« Bring! est injoignable »** : l'intégration réessaie au rafraîchissement
   suivant. Si cela dure, Bring! a peut-être changé son API web : ouvrez un
-  ticket.
+  ticket. Avec « refused the session » ou « 403 », c'est peut-être la clé :
+  voir « La clé de l'application Bring! ».
 - **Un déclencheur ne se déclenche pas** : vérifiez que les listes sont
   surveillées et que le filtre est écrit exactement comme dans Bring!
   (majuscules comprises).

@@ -10,9 +10,19 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Added
+
+- Optional "Bring! API key" field in the advanced settings: empty, the
+  built-in key of the Bring! app is used; filled, it replaces it, so a new key
+  can be pasted if Bring! changes its own (see the guide). An invalid value is
+  refused before any call, and the key is never logged.
+
 ### Changed
 
 - Integration SDK 0.16 (no change for the lists).
+- A refused sign-in, or a 401/403 from Bring!, now says in the status that the
+  key of the Bring! app may have changed, with a pointer to the guide.
+- Docs: which headers of the Bring! app the integration sends, and why.
 
 ### Fixed
 

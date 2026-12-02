@@ -25,7 +25,8 @@
       moves it back.
 - [ ] The headers of the bring-api library (`X-BRING-CLIENT: android` with
       the public API key) work for a real account; verified only for the
-      error answers (400 "Invalid Email.", 401 JSON).
+      error answers (400 "Invalid Email.", 401 JSON). Which status Bring!
+      answers to a wrong key (401 or 403 assumed, both hint at the key).
 - [ ] `expires_in` of the access token, and whether the refresh token rotates
       (the integration saves a new one when it comes).
 - [ ] `bringusersettings/{uuid}` gives `listArticleLanguage` for every list,
@@ -55,3 +56,18 @@
   the shopping lists live in the widget and the scenes, so no feature and no
   `poll_frequency`). `npm test` runs with `--test-timeout=60000`. `keywords`,
   `countries` and `gladys_version >= 5.3.0` wait until Gladys 5.3 is widespread.
+- **The Bring! app identity** (decision of Louis, 2026-12-02): the module may
+  send the public API key of the Bring! web app (`API_KEY` in
+  `src/bring/api.js`, the same for everyone) with `X-BRING-CLIENT: android`
+  and `X-BRING-APPLICATION: bring`, as bring-api does: Bring! has no
+  developer programme, so it is the only way. The `User-Agent` stays ours.
+  Lifts the blocking point of the wave 9 review (r1).
+- **Optional "Bring! API key" field** (decision of Louis, 2026-12-02), in an
+  "Advanced" section, empty by default (= the built-in key): filled, it
+  replaces the built-in key, so a user can paste a new key if Bring! changes
+  it without waiting for a release. Spaces removed, 16 to 128 `[A-Za-z0-9]`,
+  an invalid value is refused before any call; a change restarts the
+  integration (no container restart) and lifts a refused sign-in; never
+  logged, nor in statuses or errors (masked if Bring! echoes it). A
+  sign-in 401 and a 401/403 afterwards say in the status that the key may
+  have changed.

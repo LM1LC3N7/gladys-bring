@@ -20,15 +20,20 @@ import { authOf } from './model.js';
 export const BRING_API_URL = 'https://api.getbring.com/rest/';
 export const BRING_LOCALES_URL = 'https://web.getbring.com/locale/';
 
-/** The public key of the Bring! web app, the same for every user. */
-const API_KEY = 'cof4Nc6D8saplXjE3h3HXqHH8m7VU2i1Gs0g85Sp';
+/**
+ * The public key of the Bring! web app, the same for every user (use agreed by
+ * Louis on 2026-12-02: Bring! has no developer programme). A key entered in the
+ * advanced settings replaces it. Never logged, nor put in a status or an error.
+ */
+export const API_KEY = 'cof4Nc6D8saplXjE3h3HXqHH8m7VU2i1Gs0g85Sp';
 const DEFAULT_COUNTRY = 'DE';
 
 export class BringError extends Error {
   /**
    * `code`: bad_email | bad_credentials (final until the config changes),
-   * session (refresh token refused), unauthorized, not_found, timeout,
-   * network, http_<status>.
+   * session (refresh token refused), unauthorized, forbidden, not_found,
+   * timeout, network, http_<status>. bad_credentials, unauthorized and
+   * forbidden may also mean that the API key is no longer accepted.
    */
   constructor(code, message) {
     super(message);
@@ -41,13 +46,25 @@ export class BringError extends Error {
   }
 }
 
-function wrap(err) {
+/** Our errors, with the API key masked should Bring! echo it in an answer. */
+function wrap(err, apiKey) {
+  const error = classify(err);
+  if (apiKey && error.message.includes(apiKey)) {
+    error.message = error.message.replaceAll(apiKey, '***');
+  }
+  return error;
+}
+
+function classify(err) {
   if (err instanceof BringError) {
     return err;
   }
   if (err instanceof HttpError) {
     if (err.status === 401) {
       return new BringError('unauthorized', 'Bring! refused the session');
+    }
+    if (err.status === 403) {
+      return new BringError('forbidden', 'Bring! refused the request (403)');
     }
     if (err.status === 404) {
       return new BringError('not_found', `Bring! does not know this list or user (${err.message})`);
@@ -65,6 +82,7 @@ export class BringClient {
     email,
     password,
     session,
+    apiKey,
     onSession = async () => {},
     now = Date.now,
     baseUrl = BRING_API_URL,
@@ -77,6 +95,8 @@ export class BringClient {
       session && String(session.email ?? '').toLowerCase() === String(email).toLowerCase()
         ? { ...session }
         : undefined;
+    // Kept off the enumerable fields so a dump of the client never shows it.
+    Object.defineProperty(this, 'apiKey', { value: apiKey || API_KEY, enumerable: false });
     this.onSession = onSession;
     this.now = now;
     this.baseUrl = baseUrl;
@@ -101,7 +121,7 @@ export class BringClient {
   /** The headers of every call; the sign-in sends only the app ones, like the library. */
   headers({ signIn = false } = {}) {
     const headers = {
-      'X-BRING-API-KEY': API_KEY,
+      'X-BRING-API-KEY': this.apiKey,
       // The header the bring-api library (Home Assistant) sends every day: the
       // best-tested combination with this API key.
       'X-BRING-CLIENT': 'android',
@@ -148,7 +168,7 @@ export class BringClient {
       } else if (err instanceof HttpError && err.status === 401) {
         this.refused = new BringError('bad_credentials', 'Bring! refused the email or password');
       }
-      throw this.refused ?? wrap(err);
+      throw this.refused ?? wrap(err, this.apiKey);
     }
     const auth = authOf(answer);
     if (!auth.uuid || !auth.accessToken) {
@@ -177,7 +197,7 @@ export class BringClient {
       if (err instanceof HttpError && (err.status === 400 || err.status === 401)) {
         throw new BringError('session', 'Bring! refused the stored session');
       }
-      throw wrap(err);
+      throw wrap(err, this.apiKey);
     }
     const auth = authOf(answer);
     if (!auth.accessToken) {
@@ -226,7 +246,7 @@ export class BringClient {
         await this.authenticate({ force: true });
         return this.call(method, path, { json, retry: false });
       }
-      throw wrap(err);
+      throw wrap(err, this.apiKey);
     }
   }
 
@@ -267,7 +287,7 @@ export class BringClient {
     try {
       return await request(`${this.localesUrl}articles.${encodeURIComponent(locale)}.json`);
     } catch (err) {
-      throw wrap(err);
+      throw wrap(err, this.apiKey);
     }
   }
 }

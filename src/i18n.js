@@ -23,12 +23,21 @@ export const T = {
     fr: 'Bring! a refusé l’adresse e-mail : vérifiez-la dans la configuration et enregistrez à nouveau.',
   },
   badCredentials: {
-    en: 'Bring! refused the email or the password: check them in the configuration and save again.',
-    fr: 'Bring! a refusé l’e-mail ou le mot de passe : vérifiez-les dans la configuration et enregistrez à nouveau.',
+    en: 'Bring! refused the email or the password: check them in the configuration and save again. If they are right, the key of the Bring! app may have changed: see the guide.',
+    fr: 'Bring! a refusé l’e-mail ou le mot de passe : vérifiez-les dans la configuration et enregistrez à nouveau. S’ils sont justes, la clé de l’application Bring! a peut-être changé : voir la doc.',
   },
-  unreachable: (message) => ({
-    en: `Bring! is unreachable: ${message}. Retrying at the next refresh.`,
-    fr: `Bring! est injoignable : ${message}. Nouvel essai au prochain rafraîchissement.`,
+  badApiKey: {
+    en: 'The Bring! API key of the advanced settings is not valid (letters and digits only): fix it or empty the field to use the built-in key.',
+    fr: 'La clé d’API Bring! des réglages avancés n’est pas valide (lettres et chiffres uniquement) : corrigez-la ou videz le champ pour utiliser la clé intégrée.',
+  },
+  /** Appended to a 401/403 that a key no longer accepted by Bring! can cause. */
+  keyMayHaveChanged: {
+    en: ' The key of the Bring! app may have changed: see the guide.',
+    fr: ' La clé de l’application Bring! a peut-être changé : voir la doc.',
+  },
+  unreachable: (message, hint = { en: '', fr: '' }) => ({
+    en: `Bring! is unreachable: ${message}. Retrying at the next refresh.${hint.en}`,
+    fr: `Bring! est injoignable : ${message}. Nouvel essai au prochain rafraîchissement.${hint.fr}`,
   }),
   testOk: (lines) => ({
     en: `Bring! answers. ${lines.length} ${plural(lines.length, 'list', 'lists')}:\n${lines.map((l) => `- ${l.name}: ${l.count} ${plural(l.count, 'item', 'items')} to buy (articles in ${l.locale})`).join('\n')}`,

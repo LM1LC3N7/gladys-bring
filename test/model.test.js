@@ -17,7 +17,7 @@ import {
   listsOf,
   readingOf,
 } from '../src/bring/model.js';
-import { configFingerprint, normalizeConfig, parseSession } from '../src/config.js';
+import { configFingerprint, normalizeConfig, parseApiKey, parseSession } from '../src/config.js';
 import { SCENE_TRIGGERS, SESSION_KEY } from '../src/constants.js';
 import { applyChange, findItem, findList, itemsText } from '../src/lists.js';
 import { listEvents } from '../src/triggers.js';
@@ -203,4 +203,27 @@ test('the configuration and its fingerprint', () => {
     configFingerprint({ email: 'a', [SESSION_KEY]: 'y' }),
   );
   assert.notEqual(configFingerprint({ email: 'a' }), configFingerprint({ email: 'b' }));
+});
+
+test('the optional API key: spaces removed, bounded, letters and digits only', () => {
+  assert.equal(normalizeConfig({}).apiKey, '', 'absent: the built-in key');
+  assert.equal(parseApiKey(''), '');
+  assert.equal(parseApiKey(null), '');
+  assert.equal(parseApiKey('  \n '), '', 'blank: the built-in key');
+  const key = 'Abc123def456GHI789jkl0';
+  assert.equal(parseApiKey(` ${key.slice(0, 10)} ${key.slice(10)}\n`), key);
+  assert.equal(normalizeConfig({ api_key: key }).apiKey, key);
+  assert.equal(parseApiKey('a'.repeat(16)), 'a'.repeat(16), 'shortest accepted');
+  assert.equal(parseApiKey('a'.repeat(15)), null, 'too short');
+  assert.equal(parseApiKey('a'.repeat(128)), 'a'.repeat(128), 'longest accepted');
+  assert.equal(parseApiKey('a'.repeat(129)), null, 'too long');
+  assert.equal(parseApiKey(`${' '.repeat(1100)}${key}`), null, 'oversized input refused unread');
+  for (const bad of [`${key}-`, `${key}é`, `${key}/`, `X-BRING-API-KEY: ${key}`, 42, {}]) {
+    assert.equal(parseApiKey(bad), null, String(bad));
+  }
+  assert.notEqual(
+    configFingerprint({ email: 'a', api_key: key }),
+    configFingerprint({ email: 'a' }),
+    'a new key restarts',
+  );
 });

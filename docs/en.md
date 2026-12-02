@@ -72,13 +72,45 @@ and their language are read once an hour, the article translations once a
 day. With the option off, nothing runs in the background: the widget and the
 actions read a list when they need it, and the triggers never fire.
 
+## The Bring! app key
+
+Bring! has no developer programme. Like the `bring-api` library used by Home
+Assistant, the integration sends the headers of the Bring! app with every
+call: its public key (`X-BRING-API-KEY`, the same for every user, built into
+the code), `X-BRING-CLIENT: android` and `X-BRING-APPLICATION: bring`. It is
+the only way to reach Bring!, and the maintainer agreed to it for this module
+(decision of 2026-12-02). The `User-Agent` stays the integration's own.
+
+If Bring! changes its key, the status says so ("the key of the Bring! app may
+have changed: see the guide"). To avoid waiting for a new version:
+
+1. Open [web.getbring.com](https://web.getbring.com/) in a browser and sign
+   in.
+2. Open the developer tools (F12), **Network** tab, and reload the page.
+3. Click a request to `api.getbring.com` and copy the value of the
+   `X-BRING-API-KEY` header (letters and digits).
+4. In Gladys, paste it in **Advanced → Bring! API key** and save: the
+   integration takes it at once, without a restart, and signs in again.
+
+Empty the field to go back to the built-in key (for instance after an update
+of the integration that replaced it). A value that is not a key (anything
+but letters and digits, under 16 or over 128 characters; spaces are removed)
+is refused without any call to Bring!. The key is sent only to Bring! and
+appears in no log nor status.
+
 ## Troubleshooting
 
 - **"Bring! refused the email or the password"**: fix them in the
   configuration and save; the integration does not try again by itself, so
-  a wrong password cannot lock your account.
+  a wrong password cannot lock your account. If the email and the password
+  are right, the key of the Bring! app may have changed: see "The Bring! app
+  key".
+- **"The Bring! API key of the advanced settings is not valid"**: fix it or
+  empty the field.
 - **"Bring! is unreachable"**: the integration tries again at the next
   refresh. If it lasts, Bring! may have changed its web API: open an issue.
+  With "refused the session" or "403", it may be the key: see "The Bring!
+  app key".
 - **A trigger does not fire**: check that the lists are watched and that the
   filter is spelled exactly like in Bring! (case included).
 - **The widget forms do nothing**: the forms behind a button need Gladys 5.2

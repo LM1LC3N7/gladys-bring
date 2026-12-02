@@ -98,10 +98,18 @@ export class BringApp {
       await this.setStatus(false, T.notConfigured);
       return;
     }
+    if (this.config.apiKey === null) {
+      // Refused before any call: a typo must not reach Bring! with the password.
+      this.client = undefined;
+      this.logger.warn('The Bring! API key of the configuration is not valid');
+      await this.setStatus(false, T.badApiKey);
+      return;
+    }
     this.client = this.clientFactory({
       email: this.config.email,
       password: this.config.password,
       session: this.config.session,
+      apiKey: this.config.apiKey,
       onSession: (session) => this.persistSession(session),
       now: this.now,
     });
@@ -192,12 +200,17 @@ export class BringApp {
       return;
     }
     this.logger.warn(`Bring! unreachable: ${err.message}`);
-    await this.setStatus(false, T.unreachable(err.message));
+    const keyRelated =
+      err instanceof BringError && ['unauthorized', 'forbidden'].includes(err.code);
+    await this.setStatus(
+      false,
+      T.unreachable(err.message, keyRelated ? T.keyMayHaveChanged : undefined),
+    );
   }
 
   requireClient() {
     if (!this.client) {
-      throw new Error(T.notConfigured.en);
+      throw new Error(this.config.apiKey === null ? T.badApiKey.en : T.notConfigured.en);
     }
     return this.client;
   }
@@ -505,7 +518,7 @@ export class BringApp {
 
   async testConnection() {
     if (!this.client) {
-      return T.notConfigured;
+      return this.config.apiKey === null ? T.badApiKey : T.notConfigured;
     }
     try {
       return await this.exclusive(async () => {
