@@ -68,4 +68,6 @@ the multi-arch image to GHCR and publishes the GitHub Release.
 
 ## License
 
-Apache-2.0. Bring! is a trademark of Bring! Labs AG.
+Apache-2.0.
+
+Bring! and its logo are trademarks of Bring! Labs AG. This integration is unofficial and is not affiliated with, endorsed or sponsored by Bring! Labs AG.

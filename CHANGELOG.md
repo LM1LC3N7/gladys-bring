@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Changed
+
+- Cover: the official logo of Bring! (with its trademark notice)
+
 ## [0.2.0] - 2026-12-02
 
 ### Security

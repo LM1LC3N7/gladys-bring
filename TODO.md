@@ -71,3 +71,4 @@
   logged, nor in statuses or errors (masked if Bring! echoes it). A
   sign-in 401 and a 401/403 afterwards say in the status that the key may
   have changed.
+- 2026-12-08 — Logo: permitted; no logo clause found; logo https://cdn.prod.website-files.com/5fbe6548a005d56f0dd39a2e/5fc24a65f7e1555200865e1b_bring-logo.svg (site getbring.com); holder Bring! Labs AG read on getbring.com.

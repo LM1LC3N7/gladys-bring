@@ -5,7 +5,6 @@ de courses [Bring!](https://www.getbring.com/) dans Gladys : un widget pour
 voir, ajouter et cocher des articles, des actions et des déclencheurs de
 scène. Bring! n'a pas d'API publique : l'intégration parle à Bring! comme le
 fait l'application web Bring!, que Bring! peut changer à tout moment. Bring!
-est une marque de Bring! Labs AG.
 
 ## Ce que vous obtenez
 
@@ -136,3 +135,5 @@ Après la première connexion, l'intégration garde la session Bring! (votre
 identifiant d'utilisateur et un jeton de renouvellement) dans la configuration
 de Gladys, pour qu'un redémarrage ne renvoie pas le mot de passe. Les listes
 restent entre Gladys et Bring!.
+
+Bring! et son logo sont des marques de Bring! Labs AG. Cette intégration est non officielle, sans lien avec Bring! Labs AG ni approuvée par Bring! Labs AG.

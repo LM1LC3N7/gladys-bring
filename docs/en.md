@@ -4,8 +4,7 @@
 [Bring!](https://www.getbring.com/) shopping lists into Gladys: a dashboard
 widget to see, add and check off items, scene actions and scene triggers.
 Bring! has no public API: the integration talks to Bring! the way the Bring!
-web app does, which Bring! may change at any time. Bring! is a trademark of
-Bring! Labs AG.
+web app does, which Bring! may change at any time.
 
 ## What you get
 
@@ -123,3 +122,5 @@ The email and the password are sent only to Bring!, never logged. After the
 first sign-in, the integration keeps the Bring! session (your user id and a
 renewal token) in the Gladys configuration, so a restart does not send the
 password again. The lists stay between Gladys and Bring!.
+
+Bring! and its logo are trademarks of Bring! Labs AG. This integration is unofficial and is not affiliated with, endorsed or sponsored by Bring! Labs AG.
